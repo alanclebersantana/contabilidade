@@ -1,0 +1,82 @@
+rules_version = '2';
+// Contabilidade Milhas Plus (projeto contabilidade-mp)
+// Quem entra: e-mail confirmado e cadastrado em /usuarios pelo administrador.
+// Administrador (setor "adm") lê e grava tudo. Cada setor só lê e grava o que é dele.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function entrou() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email()  { return request.auth.token.email.lower(); }
+    function meu()    { return get(/databases/$(database)/documents/usuarios/$(email())).data; }
+    function ativo()  { return entrou() && exists(/databases/$(database)/documents/usuarios/$(email())) && meu().ok == true; }
+    function setor()  { return meu().setor; }
+    function eh(lista) { return ativo() && setor() in lista; }
+    function adm()    { return eh(['adm']); }
+    function setorValido(s) { return s in ['adm', 'fin', 'pos', 'nos', 'forn', 'ctrl', 'emi', 'rh']; }
+
+    // Pessoas: quem entra pede acesso escolhendo o setor (fica com ok = false, sem ver nada).
+    // O administrador libera (ok = true), muda o setor, torna alguém administrador ou remove; não tira o próprio acesso.
+    function pedido() {
+      return request.resource.data.keys().hasOnly(['nome', 'setor', 'ok']) && request.resource.data.ok == false
+        && request.resource.data.setor in ['fin', 'pos', 'nos', 'forn', 'ctrl', 'emi', 'rh']
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 80;
+    }
+    function cadastro() {
+      return request.resource.data.keys().hasOnly(['nome', 'setor', 'ok']) && request.resource.data.ok is bool
+        && setorValido(request.resource.data.setor);
+    }
+    match /usuarios/{quem} {
+      allow get: if entrou() && quem == email();
+      allow read: if adm();
+      allow create: if (adm() && quem == quem.lower() && cadastro()) || (entrou() && quem == email() && pedido());
+      allow update: if (adm() && cadastro() && (quem != email() || (request.resource.data.setor == 'adm' && request.resource.data.ok == true)))
+                    || (entrou() && quem == email() && resource.data.ok == false && pedido());
+      allow delete: if adm() && quem != email();
+    }
+
+    // Ajustes
+    match /cfg/geral { allow read: if ativo(); allow write: if adm(); }
+    match /cfg/adm   { allow read, write: if adm(); }
+    match /cfg/fin   { allow read, write: if eh(['adm', 'fin']); }
+    match /cfg/ponte { allow read: if eh(['adm', 'fin', 'emi']); allow write: if adm(); }
+
+    // Financeiro: entrada e saída do dia, e o extrato da conciliação
+    match /dia/{d}  { allow read, write: if eh(['adm', 'fin']); }
+    match /ext/{id} { allow read, write: if eh(['adm', 'fin']); }
+
+    // Pós-vendas: cancelamentos e reembolsos, prejuízos e deságios
+    match /canc/{id} { allow read, write: if eh(['adm', 'pos']); }
+    match /prej/{id} { allow read, write: if eh(['adm', 'pos']); }
+    match /des/{id}  { allow read, write: if eh(['adm', 'pos']); }
+
+    // Pontos que voltaram: o Pós-vendas registra, o Pontos Nossos classifica
+    match /volta/{id} { allow read, write: if eh(['adm', 'pos', 'nos']); }
+
+    // RH
+    match /rh/{id} { allow read, write: if eh(['adm', 'rh']); }
+
+    // Estoque em lotes: Fornecimento e Controle de Pontos Latam cuidam cada um do seu; o Pontos Nossos devolve pontos aos dois
+    match /lotes/{id} {
+      allow read: if eh(['adm', 'nos']) || (eh(['forn', 'ctrl']) && resource.data.set == setor());
+      allow create: if (eh(['adm', 'nos']) && request.resource.data.set in ['forn', 'ctrl']) || (eh(['forn', 'ctrl']) && request.resource.data.set == setor());
+      allow update: if (eh(['adm', 'nos']) && request.resource.data.set in ['forn', 'ctrl']) || (eh(['forn', 'ctrl']) && resource.data.set == setor() && request.resource.data.set == setor());
+      allow delete: if eh(['adm', 'nos']) || (eh(['forn', 'ctrl']) && resource.data.set == setor());
+    }
+    match /bloq/{id} {
+      allow read: if adm() || (eh(['forn', 'ctrl']) && resource.data.set == setor());
+      allow create: if (adm() && request.resource.data.set in ['forn', 'ctrl']) || (eh(['forn', 'ctrl']) && request.resource.data.set == setor());
+      allow update: if (adm() && request.resource.data.set in ['forn', 'ctrl']) || (eh(['forn', 'ctrl']) && resource.data.set == setor() && request.resource.data.set == setor());
+      allow delete: if adm() || (eh(['forn', 'ctrl']) && resource.data.set == setor());
+    }
+
+    // "Concluído" de cada setor no dia: todos leem; cada setor só mexe na própria marca
+    match /concl/{d} {
+      allow read: if ativo();
+      allow create: if adm() || (ativo() && request.resource.data.keys().hasOnly([setor()]));
+      allow update: if adm() || (ativo() && request.resource.data.diff(resource.data).affectedKeys().hasOnly([setor()]));
+      allow delete: if adm();
+    }
+
+    // Fechamento do dia: só o administrador
+    match /fech/{d} { allow read, write: if adm(); }
+  }
+}
