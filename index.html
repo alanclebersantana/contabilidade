@@ -504,7 +504,11 @@ const SY={base:new Map,rem:{},falta:new Set,un:[],pronto:false,sujo:false,
   FB.grava(ops).catch(e=>{console.error(e);toast(/permission/i.test(e.code||e.message||'')?'Sem permissão para gravar isso. Nada foi salvo.':'Não consegui salvar. Confira a internet.');this.sujo=true;setTimeout(()=>this.aplica(),600)})},
  /* começa a ouvir o banco conforme o papel */
  liga(){this.para();const L=this.le(),o=(c,q)=>{this.falta.add(c);this.un.push(FB.ouvir(c,q||null,docs=>this.chegou(c,docs),e=>{console.error(c,e);this.falta.delete(c);this.rem[c]=new Map;this.sujo=true;this.aplica();toast('Não consegui ler '+c+'. Avise o administrador.')}))};
-  o('cfg');o('concl');
+  /* cfg tem um documento por nível de acesso: o Firestore recusa ler a coleção inteira, então cada um é lido pelo nome */
+  {const ids=[['geral',1],['adm',L.cadm],['fin',L.cfin],['ponte',L.ponte]].filter(q=>q[1]).map(q=>q[0]),cm=new Map;let fal=ids.length;this.falta.add('cfg');
+   const vai=()=>{if(fal<=0)this.chegou('cfg',new Map(cm))};
+   ids.forEach(id=>{let pri=1;const um=()=>{if(pri){pri=0;fal--}};this.un.push(FB.ouvirDoc('cfg',id,d=>{d?cm.set(id,d):cm.delete(id);um();vai()},e=>{console.error('cfg/'+id,e);cm.delete(id);um();vai();toast('Não consegui ler os ajustes ('+id+'). Avise o administrador.')}))})}
+  o('concl');
   for(const k of['ext','dia','canc','prej','des','volta','rh','fech'])if(L[k])o(k,k==='ext'?{campo:'data',op:'>=',v:mais(HOJE,-150)}:null);
   if(L.lotes)o('lotes',L.lotes==='*'?null:{campo:'set',op:'==',v:L.lotes});
   if(L.bloq)o('bloq',L.bloq==='*'?null:{campo:'set',op:'==',v:L.bloq});
@@ -593,6 +597,7 @@ window.FB={
  recarrega:async()=>{const u=auth.currentUser;if(!u)return null;await u.reload();await u.getIdToken(true);return auth.currentUser},
  meu:async email=>{const d=await getDoc(doc(db,'usuarios',email));return d.exists()?d.data():null},
  ouvir:(c,q,cb,er)=>onSnapshot(q?query(collection(db,c),where(q.campo,q.op,q.v)):collection(db,c),s=>{const m=new Map;s.forEach(d=>m.set(d.id,d.data()));cb(m)},er),
+ ouvirDoc:(c,id,cb,er)=>onSnapshot(doc(db,c,id),s=>cb(s.exists()?s.data():null),er),
  grava:async ops=>{for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(o=>{const r=doc(db,o.c,o.id);if(o.apaga)b.delete(r);else if(o.campo)b.set(r,{[o.campo]:o.liga?1:deleteField()},{merge:true});else b.set(r,o.o)});await b.commit()}},
  usuario:(email,d)=>d?setDoc(doc(db,'usuarios',email),d):deleteDoc(doc(db,'usuarios',email))};
 window.iniciar();
