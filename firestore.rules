@@ -37,7 +37,7 @@ service cloud.firestore {
     match /cfg/geral { allow read: if ativo(); allow write: if adm(); }
     match /cfg/adm   { allow read, write: if adm(); }
     match /cfg/fin   { allow read, write: if eh(['adm', 'fin']); }
-    match /cfg/ponte { allow read: if eh(['adm', 'fin', 'emi']); allow write: if adm(); }
+    match /cfg/ponte { allow read: if eh(['adm', 'fin', 'emi', 'pos', 'nos', 'forn', 'ctrl']); allow write: if adm(); }
 
     // Financeiro: entrada e saída do dia, e o extrato da conciliação
     match /dia/{d}  { allow read, write: if eh(['adm', 'fin']); }
