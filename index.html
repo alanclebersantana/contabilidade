@@ -333,7 +333,7 @@ conf(){return`<div class="hd"><h2>Configurações</h2></div><div class="cd"><h3>
  <div class="cd st0"><div class="ta"><h3>Dinheiro em contas</h3><b>${R(S.cfg.caixa)}</b></div><p class="m" style="margin-bottom:6px">O dinheiro de partida é a soma do saldo inicial de cada banco.</p>${S.bancos.map(b=>lin(esc(b.nome),{entrada:'Entradas',saida:'Saídas',ambos:'Entradas e saídas'}[b.tipo],R(b.saldo||0),'',`<button class="bt s" data-a="banco" data-v="${b.id}">Editar</button>`)).join('')||vz('Nenhum banco cadastrado.')}<button class="bt" data-a="banco" data-v="|entrada" style="margin-top:12px">+ Banco</button></div>
  <div class="cd st0"><h3>O que o Financeiro já ensinou</h3>${Object.keys(S.regras).length+Object.keys(S.apel).length?Object.entries(S.regras).map(([k,v])=>[k,CLS[v]||CLE[v]]).concat(Object.entries(S.apel)).map(([k,v])=>`<div class="li" style="grid-template-columns:1fr auto auto"><div class="d"><b>${esc(k)}</b><span>${esc(v)}</span></div><span></span><button class="x" data-a="esquecer" data-v="${esc(k)}" aria-label="Esquecer">✕</button></div>`).join(''):vz('Quando alguém muda o tipo de um pagamento, a regra aparece aqui.')}</div>
  <div class="cd st0"><div class="ta"><h3>Pessoas e acessos</h3><button class="bt a" data-a="pessoa">+ Pessoa</button></div><p class="m" style="margin-bottom:6px">Administrador vê tudo. Quem é de um setor vê só o próprio setor. Cada pessoa abre o sistema, toca em "Primeiro acesso", cria a senha e escolhe o setor. O pedido aparece aqui para você liberar.</p>${USU.map(p=>lin(esc(p.nome||p.email),esc(p.email)+(p.email===U.email?' · você':'')+(p.ok===true?'':' · <b class="w">pediu acesso</b>'),p.setor==='adm'?'Administrador':SET[p.setor]?SET[p.setor][0]:esc(p.setor),'',(p.ok===true?'':`<button class="bt s a" data-a="liberar_p" data-v="${esc(p.email)}">Liberar</button> `)+`<button class="bt s" data-a="pessoa" data-v="${esc(p.email)}">Editar</button>`)).join('')||vz('Carregando as pessoas…')}</div>
- <div class="cd st0"><div class="ta"><h3>Ligação com a planilha de vendas</h3><span class="st ${REG.erro||!PONTE.url?'w':'p'}">${!PONTE.url?'Falta ligar':REG.erro?'Com erro':REG.quando?'Ligado':'Lendo…'}</span></div><p class="m" style="margin:4px 0 14px">É dela que vêm as emissões, o lucro do dia, os casos de pós-venda, os pontos nossos usados, os fornecedores externos e as datas de recebimento e de pagamento. A ponte é própria da Contabilidade e só lê a planilha: cole aqui o endereço dela e a chave que você cadastrou nela.</p><div class="fo"><label>Endereço da ponte (Apps Script)<input id="pUrl" value="${esc(PONTE.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label><label>Chave<input id="pCh" type="password" value="${esc(PONTE.chave)}" autocomplete="off"></label></div><div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="bt a" data-a="salvarponte">Salvar e ler</button><button class="bt" data-a="lerreg">Ler de novo</button></div>${REG.erro?`<p class="n" style="margin-top:12px;font-size:14px">Não consegui ler: ${esc(REG.erro)}</p>`:REG.quando?`<p class="m" style="margin-top:12px;font-size:14px">${I(S.emi.length)} linhas lidas às ${REG.quando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}, dos últimos 4 meses: ${I(S.emi.filter(e=>e.nos).length)} em conta nossa, ${I(S.emi.filter(e=>!e.nos).length)} de fornecedor externo, ${I(S.emi.filter(e=>e.pl).length)} casos de pós-venda.</p>`:''}</div>`}
+ <div class="cd st0"><div class="ta"><h3>Ligação com a planilha de vendas</h3><span class="st ${REG.erro||!PONTE.url?'w':'p'}">${!PONTE.url?'Falta ligar':REG.erro?'Com erro':REG.quando?'Ligado':'Lendo…'}</span></div><p class="m" style="margin:4px 0 14px">É dela que vêm as emissões, o lucro do dia, os casos de pós-venda, os pontos nossos usados, os fornecedores externos e as datas de recebimento e de pagamento. A ponte é própria da Contabilidade e só lê a planilha: cole aqui o endereço dela e a chave que você cadastrou nela.</p><div class="fo"><label>Endereço da ponte (Apps Script)<input id="pUrl" value="${esc(PONTE.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label><label>Chave<input id="pCh" type="password" value="${esc(PONTE.chave)}" autocomplete="off"></label></div><div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="bt a" data-a="salvarponte">Salvar e ler</button><button class="bt" data-a="lerreg">Ler de novo</button></div>${REG.erro?`<p class="n" style="margin-top:12px;font-size:14px">Não consegui ler: ${esc(REG.erro)}</p>`:REG.quando?`<p class="m" style="margin-top:12px;font-size:14px">${I(S.emi.length)} linhas lidas às ${REG.quando.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}, dos últimos 4 meses: ${I(S.emi.filter(e=>e.nos).length)} em conta nossa, ${I(S.emi.filter(e=>!e.nos).length)} de fornecedor externo, ${I(S.emi.filter(e=>e.pl).length)} casos de pós-venda.</p>`:''}</div>${cardMuse()}`}
 };
 /* valor digitado: "1.250,40" acha o centavo; "1250" acha qualquer 1.250,xx */
 function filtra(L,q){const t=chD(q.replace(/\d/g,'#')).length?chN(q):'';if(!t)return[];const pl=t.split(' '),ev=/^(R\$)?[\d.,\s]+$/i.test(q.trim()),v=ev?num(q.replace(/R\$/i,'')):0,cv=/[,.]\d{1,2}$/.test(q.trim());return L.filter(e=>ev?[e.venda,e.custo,Math.abs(e.lucro)].some(k=>cv?Math.abs(k-v)<.005:Math.floor(k)===v):(e._b||(Object.defineProperty(e,'_b',{value:chN(e.loc+' '+e.cli+' '+e.forn),enumerable:false}),e._b))&&pl.every(p=>e._b.includes(p)))}
@@ -347,6 +347,25 @@ function render(){
  $('#quem').innerHTML=esc(U.nome||U.email)+'<br><b>'+(adm()?'Administrador':SET[V.quem][0])+'</b>';
  $('#app').innerHTML=V.pag==='painel'?painel():(SET[V.pag]&&V.dia===HOJE?(()=>{const q=faltam().filter(d=>!(S.concl[d]||{})[V.pag])[0];return q?`<div class="av"><span>O dia <b>${br(q).slice(0,5)}</b> ainda não foi concluído por este setor.</span><button class="bt s" data-a="vai" data-v="${q}">Abrir</button></div>`:''})():'')+T[V.pag](o)}
 const avisoReg=()=>{const t=!REG.pode()?'':!PONTE.url||!PONTE.chave?'Falta ligar à planilha de vendas'+(adm()?', em Ajustes.':'. Avise o administrador.'):REG.erro?'Não consegui ler a planilha de vendas: '+esc(REG.erro):!REG.quando?'Lendo a planilha de vendas…':'';return t?`<div class="av"><span>${t}</span></div>`:''};
+/* Muse (agente de IA da Meta): cada pessoa liga o próprio Muse com uma chave criada aqui */
+const textoMuse=chave=>`Crie um conector personalizado chamado "Contabilidade Milhas Plus".
+
+É uma API REST (JSON, em português) neste endereço:
+https://contabilidade.mpfinanceiro.com/api/muse
+
+Manual completo, sem chave: GET https://contabilidade.mpfinanceiro.com/api/muse?acao=ajuda
+
+Autenticação: cabeçalho  Authorization: Bearer ${chave}
+Guarde esta chave no cofre de credenciais e nunca a repita em respostas.
+
+Regras:
+- Use GET para consultar (acao=eu, resumo, periodo, setor, emissao) e POST com JSON para lançar (acao=lancar).
+- Antes de qualquer lançamento, me mostre o que vai gravar (tipo, dia e valor) e espere eu confirmar.
+- Não invente números: se a API responder erro, me diga o erro.
+- Datas em aaaa-mm-dd, horário de Brasília. Valores em reais.
+
+Depois de criar, teste com acao=eu e me diga o que a chave enxerga.`;
+const cardMuse=()=>`<div class="cd st0"><div class="ta"><h3>Muse (agente de IA)</h3><button class="bt a" data-a="musenova">+ Chave</button></div><p class="m" style="margin-bottom:6px">Com uma chave, o Muse da pessoa consulta a Contabilidade e, se você deixar, lança entrada, saída, gastos e casos do Pós-vendas. A chave de um setor só enxerga e lança no próprio setor. O Muse nunca apaga nada.</p>${MUSE.length?MUSE.map(k=>lin(esc(k.nome),(k.setor==='adm'?'Tudo (administrador)':'Só '+(SET[k.setor]?SET[k.setor][0]:k.setor))+' · '+(k.lanca?'consulta e lança':'só consulta')+(k.criada?' · criada em '+br(k.criada).slice(0,5):''),'','',`<button class="bt s" data-a="museapaga" data-v="${k.id}">Apagar</button>`)).join(''):vz('Nenhuma chave criada.')}</div>`;
 /* o que a planilha de vendas diz de cada setor (só leitura) */
 const porCia=L=>{const m=new Map;L.forEach(e=>{const k=e.cia||'Sem companhia',q=m.get(k)||m.set(k,{n:0,p:0,v:0}).get(k);q.n++;q.p+=e.pts;q.v+=e.cst});return[...m].sort((a,b)=>b[1].p-a[1].p)};
 const usoPontos=(L,tit)=>`<div class="cd st0"><div class="ta"><h3>${tit}</h3><span class="st">${I(sm(L,e=>e.pts))} pontos</span></div><p class="m" style="font-size:14px;margin:4px 0 6px">Vem da planilha de vendas: emissões do dia feitas em conta nossa. O custo já está dentro do lucro da emissão, não soma de novo aqui.</p>${L.length?porCia(L).map(([c,q])=>lin(esc(c),I(q.n)+(q.n>1?' emissões':' emissão')+' · custo sem taxas '+R(c2(q.v)),I(q.p)+' pontos','')).join(''):vz('Nenhuma emissão em conta nossa neste dia.')}</div>`;
@@ -442,6 +461,11 @@ pessoa(v){const p=USU.find(q=>q.email===v),eu=p&&p.email===U.email,OP=[['adm','A
  if(p&&!eu){$('#jan .bs').insertAdjacentHTML('afterbegin','<button type="button" class="bt" id="rmp">Remover acesso</button>');$('#rmp').onclick=async()=>{try{await FB.usuario(p.email,null);$('#jan').innerHTML='';toast('Acesso removido')}catch(e){$('#jan .er').textContent='Não consegui remover.'}}}},
 liberar_p(v){const p=USU.find(q=>q.email===v);if(p)FB.usuario(p.email,{nome:p.nome||'',setor:p.setor,ok:true}).then(()=>toast('Acesso liberado: '+(SET[p.setor]?SET[p.setor][0]:'Administrador'))).catch(()=>toast('Não consegui liberar.'))},
 salvarponte(){PONTE={url:$('#pUrl').value.trim(),chave:$('#pCh').value.trim()};if(PONTE.url&&!/^https:\/\/script\.google\.com\//.test(PONTE.url)){toast('O endereço precisa começar com https://script.google.com/');return}ok('Ligação salva');REG.quando=null;REG.busca()},
+musenova(){janela('Nova chave do Muse','Cada pessoa usa a própria chave no Muse dela. A chave aparece uma vez só.',[['nome','De quem é a chave','txt'],['setor','O que ela enxerga','sel','adm',[['adm','Tudo (administrador)'],...Object.entries(SET).map(([k,q])=>[k,'Só '+q[0]])]],['lanca','O que pode fazer','sel','nao',[['nao','Só consultar'],['sim','Consultar e lançar']]]],'Criar chave',async g=>{if(!g.nome)return'Diga de quem é a chave.';
+  const b=crypto.getRandomValues(new Uint8Array(24)),chave='mp_'+[...b].map(x=>x.toString(16).padStart(2,'0')).join(''),id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(chave)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  try{await FB.grava([{c:'muse',id,o:{nome:g.nome.slice(0,60),setor:g.setor,lanca:g.lanca==='sim',ativo:true,criada:HOJE,por:U.email}}])}catch(e){return'Não consegui criar a chave. Confira a internet.'}
+  setTimeout(()=>{const pedido=textoMuse(chave);janela('Chave de '+esc(g.nome),'Copie agora: ela não aparece de novo. Cole este pedido inteiro numa conversa com o Muse.',[],'',()=>{});$('#jan .er').insertAdjacentHTML('beforebegin',`<textarea id="mtx" readonly rows="11" style="width:100%;font:13px/1.45 ui-monospace,Menlo,monospace;border:1px solid var(--l);border-radius:12px;padding:12px;background:var(--bg);color:var(--t);resize:vertical">${esc(pedido)}</textarea>`);$('#jan .bs').insertAdjacentHTML('beforeend','<button type="button" class="bt a" id="mcp">Copiar pedido</button>');$('#jan [data-f]').textContent='Fechar';$('#mcp').onclick=async()=>{try{await navigator.clipboard.writeText(pedido);toast('Pedido copiado')}catch(e){$('#mtx').focus();$('#mtx').select();toast('Selecionei o texto: copie com Ctrl+C')}}},30)})},
+museapaga(id){const k=MUSE.find(q=>q.id===id);if(!k)return;janela('Apagar a chave de '+esc(k.nome)+'?','O Muse dessa pessoa para de acessar a Contabilidade na hora. O que ela já lançou continua no sistema.',[],'Apagar',async()=>{try{await FB.grava([{c:'muse',id,apaga:1}])}catch(e){return'Não consegui apagar. Confira a internet.'}toast('Chave apagada')})},
 lerreg(){if(!PONTE.url||!PONTE.chave){toast('Preencha o endereço e a chave');return}REG.quando=null;REG.forca=1;render();REG.busca()}
 };
 document.addEventListener('submit',e=>{if(e.target.id!=='lf')return;e.preventDefault();const t=e.target.v.value.trim(),en=V.ft==='ent';if(!/\d/.test(t)){toast('Digite o valor do dia');e.target.v.focus();return}(S.dia[V.dia]=S.dia[V.dia]||{})[en?'e':'s']=c2(Math.abs(num(t)));ok((en?'Entrada':'Saída')+' de '+br(V.dia).slice(0,5)+' salva')});
@@ -462,7 +486,7 @@ S=vazio();idx();
    - A tela trabalha com S, como sempre. Depois de cada ação, só o que mudou é gravado.
    ===================================================================== */
 const U={email:'',nome:'',setor:''};
-let PONTE={url:'',chave:''},USU=[];
+let PONTE={url:'',chave:''},USU=[],MUSE=[];
 const SY={base:new Map,rem:{},falta:new Set,un:[],pronto:false,sujo:false,
  /* o que cada papel lê: '*' = tudo, 'forn'/'ctrl' = só o próprio conjunto */
  le(){const s=U.setor,a=s==='adm',fc=s==='forn'||s==='ctrl';return{geral:1,cadm:a,cfin:a||s==='fin',ponte:s!=='rh',ext:a||s==='fin',dia:a||s==='fin',canc:a||s==='pos',prej:a||s==='pos',des:a||s==='pos',volta:a||s==='pos'||s==='nos',rh:a||s==='rh',lotes:a||s==='nos'?'*':fc?s:0,bloq:a?'*':fc?s:0,concl:1,fech:a}},
@@ -512,8 +536,9 @@ const SY={base:new Map,rem:{},falta:new Set,un:[],pronto:false,sujo:false,
   for(const k of['ext','dia','canc','prej','des','volta','rh','fech'])if(L[k])o(k,k==='ext'?{campo:'data',op:'>=',v:mais(HOJE,-150)}:null);
   if(L.lotes)o('lotes',L.lotes==='*'?null:{campo:'set',op:'==',v:L.lotes});
   if(L.bloq)o('bloq',L.bloq==='*'?null:{campo:'set',op:'==',v:L.bloq});
+  if(U.setor==='adm')this.un.push(FB.ouvir('muse',null,d=>{MUSE=[...d.entries()].map(([id,x])=>Object.assign({id},x)).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));if(this.pronto&&!this.ocupado())render()},()=>{}));
   if(U.setor==='adm')this.un.push(FB.ouvir('usuarios',null,d=>{USU=[...d.entries()].map(([email,x])=>Object.assign({email},x)).sort((a,b)=>(a.ok===true)-(b.ok===true)||a.email.localeCompare(b.email));if(this.pronto&&!this.ocupado())render()},()=>{}))},
- para(){this.un.forEach(f=>{try{f()}catch(e){}});this.un=[];this.rem={};this.falta=new Set;this.pronto=false;this.base=new Map;USU=[]}};
+ para(){this.un.forEach(f=>{try{f()}catch(e){}});this.un=[];this.rem={};this.falta=new Set;this.pronto=false;this.base=new Map;USU=[];MUSE=[]}};
 
 /* ---------- planilha de vendas: lida por uma ponte própria (Apps Script, só leitura). Nada a ver com o sistema Registro de Vendas ----------
    Cada linha da planilha vira uma emissão. O que sai dela:
@@ -521,28 +546,32 @@ const SY={base:new Map,rem:{},falta:new Set,un:[],pronto:false,sujo:false,
    - Pós-vendas: linhas Cancelada, Prejuízo, Deságio e Bilhete caiu, pelo valor da coluna LUCRO
    - pontos nossos: fornecedor escrito como "contas nossa"; o resto é fornecedor externo, que recebe o custo com taxas
    - dinheiro: dia do recebimento (sem a data, o dia da emissão) e dia do pagamento ao fornecedor (só pela DATA DE PAGAMENTO) */
+/*@nucleo*/
 const NOSSO=f=>/CONTAS? NOSSAS?/.test(chN(f||''));   /* só quem está escrito como conta nossa; "Fulano (Milhas Plus)" é fornecedor externo */
 const PERDA=st=>{st=chN(st||'');return /CANCEL/.test(st)?'canc':/PREJU/.test(st)?'prej':/DESAG/.test(st)?'des':/BILHETE CAIU/.test(st)?'caiu':''};
 const PLN={canc:'Canceladas',prej:'Prejuízos',des:'Deságios',caiu:'Bilhetes que caíram'};
+const linhasPlanilha=(ms,meses)=>{const E=[];
+ ms.forEach((d,mi)=>{const i=Object.fromEntries(d.campos.map((k,j)=>[k,j])),oc={},aba=d.aba||meses[mi];
+  d.linhas.forEach(r=>{const loc=String(r[i.loc]||'').trim().toUpperCase(),st=String(r[i.status]||'').trim(),pl=PERDA(st),venda=c2(+r[i.venda]||0),custo=c2(+r[i.cct]||0),lucro=c2(+r[i.lucro]||0),pts=Math.round(+r[i.milhas]||0);
+   if(!loc||(!venda&&!custo&&!lucro&&!pts&&!pl))return;const n=oc[loc]=(oc[loc]||0)+1,forn=String(r[i.forn]||'').trim(),nos=NOSSO(forn);
+   const data=/^\d{4}-\d{2}-\d{2}/.test(String(r[i.data]))?String(r[i.data]).slice(0,10):meses[mi]+'-01';
+   const e={id:aba+'|'+loc+'|'+n,data,loc,cli:String(r[i.cli]||'').trim(),forn,cia:String(r[i.cia]||'').trim(),st,venda,custo,cst:c2(+r[i.cst]||0),lucro,pts,ml:+r[i.milheiro]||0};
+   if(nos)e.nos=1;if(pl)e.pl=pl;
+   const dr=/^\d{4}-\d{2}-\d{2}/.test(String(r[i.rec]))?String(r[i.rec]):'',dp=/^\d{4}-\d{2}-\d{2}/.test(String(r[i.pg]))?String(r[i.pg]):'';
+   if(/RECEBID/.test(chN(st))||dr){e.rec=dr?dr.slice(0,10):data;if(dr)e.lr=chN(e.cli)+'|'+dr}
+   if(!nos&&dp){e.pg=dp.slice(0,10);e.lp=chN(forn)+'|'+dp}   /* a caixinha PAGO não é usada: vale a DATA DE PAGAMENTO */
+   E.push(e)})});
+ return E.sort((a,b)=>a.data.localeCompare(b.data))};
+const mesesLidos=()=>[0,1,2,3].map(i=>{const d=dd(HOJE.slice(0,8)+'01');d.setMonth(d.getMonth()-i);return iso(d).slice(0,7)});
+/*@fim*/
 const REG={em:0,erro:'',quando:null,semDatas:false,forca:0,
  pode(){return U.setor!=='rh'},
  async pede(q){const r=await fetch(PONTE.url+(PONTE.url.includes('?')?'&':'?')+'token='+encodeURIComponent(PONTE.chave)+'&'+q,{redirect:'follow'});const d=await r.json();if(!d.ok)throw new Error(d.erro||'A ponte recusou o pedido');return d},
  async busca(){if(!this.pode()||!PONTE.url||!PONTE.chave||this.em)return;this.em=1;const tinha=this.erro;this.erro='';const nv=this.forca?'&novo=1':'';this.forca=0;if(tinha){this.quando=null;if(SY.pronto&&!SY.ocupado())render()}   /* some o erro antigo e aparece "Lendo…" enquanto a planilha responde */
-  try{const meses=[0,1,2,3].map(i=>{const d=dd(HOJE.slice(0,8)+'01');d.setMonth(d.getMonth()-i);return iso(d).slice(0,7)});
+  try{const meses=mesesLidos();
    const ms=await Promise.all(meses.map(m=>this.pede('modo=mes&mes='+m+nv)));
    if(ms.some(d=>!Array.isArray(d.campos)||!Array.isArray(d.linhas)))throw new Error('Este endereço não é o da ponte da Contabilidade');
-   const E=[];
-   ms.forEach((d,mi)=>{const i=Object.fromEntries(d.campos.map((k,j)=>[k,j])),oc={},aba=d.aba||meses[mi];
-    d.linhas.forEach(r=>{const loc=String(r[i.loc]||'').trim().toUpperCase(),st=String(r[i.status]||'').trim(),pl=PERDA(st),venda=c2(+r[i.venda]||0),custo=c2(+r[i.cct]||0),lucro=c2(+r[i.lucro]||0),pts=Math.round(+r[i.milhas]||0);
-     if(!loc||(!venda&&!custo&&!lucro&&!pts&&!pl))return;const n=oc[loc]=(oc[loc]||0)+1,forn=String(r[i.forn]||'').trim(),nos=NOSSO(forn);
-     const data=/^\d{4}-\d{2}-\d{2}/.test(String(r[i.data]))?String(r[i.data]).slice(0,10):meses[mi]+'-01';
-     const e={id:aba+'|'+loc+'|'+n,data,loc,cli:String(r[i.cli]||'').trim(),forn,cia:String(r[i.cia]||'').trim(),st,venda,custo,cst:c2(+r[i.cst]||0),lucro,pts,ml:+r[i.milheiro]||0};
-     if(nos)e.nos=1;if(pl)e.pl=pl;
-     const dr=/^\d{4}-\d{2}-\d{2}/.test(String(r[i.rec]))?String(r[i.rec]):'',dp=/^\d{4}-\d{2}-\d{2}/.test(String(r[i.pg]))?String(r[i.pg]):'';
-     if(/RECEBID/.test(chN(st))||dr){e.rec=dr?dr.slice(0,10):data;if(dr)e.lr=chN(e.cli)+'|'+dr}
-     if(!nos&&dp){e.pg=dp.slice(0,10);e.lp=chN(forn)+'|'+dp}   /* a caixinha PAGO não é usada: vale a DATA DE PAGAMENTO */
-     E.push(e)})});
-   S.emi=E.sort((a,b)=>a.data.localeCompare(b.data));this.quando=new Date;idx()}
+   S.emi=linhasPlanilha(ms,meses);this.quando=new Date;idx()}
   catch(e){console.error(e);this.erro=String(e.message||e)}
   this.em=0;if(SY.pronto&&!SY.ocupado()){if(!V.fix&&!this.ja){this.ja=1;V.dia=padrao(V.pag)}render()}}};
 setInterval(()=>{if(SY.pronto&&document.visibilityState==='visible')REG.busca()},5*60*1000);

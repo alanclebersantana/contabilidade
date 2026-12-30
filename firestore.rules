@@ -78,5 +78,9 @@ service cloud.firestore {
 
     // Fechamento do dia: só o administrador
     match /fech/{d} { allow read, write: if adm(); }
+
+    // Chaves do Muse (agente de IA): só o administrador cria e apaga. Guarda só o resumo (hash) da chave.
+    // O servidor do Muse lê e grava com a conta de serviço, que não passa por estas regras.
+    match /muse/{id} { allow read, write: if adm(); }
   }
 }
