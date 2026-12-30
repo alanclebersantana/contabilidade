@@ -527,7 +527,7 @@ const PLN={canc:'Canceladas',prej:'Prejuízos',des:'Deságios',caiu:'Bilhetes qu
 const REG={em:0,erro:'',quando:null,semDatas:false,forca:0,
  pode(){return U.setor!=='rh'},
  async pede(q){const r=await fetch(PONTE.url+(PONTE.url.includes('?')?'&':'?')+'token='+encodeURIComponent(PONTE.chave)+'&'+q,{redirect:'follow'});const d=await r.json();if(!d.ok)throw new Error(d.erro||'A ponte recusou o pedido');return d},
- async busca(){if(!this.pode()||!PONTE.url||!PONTE.chave||this.em)return;this.em=1;this.erro='';const nv=this.forca?'&novo=1':'';this.forca=0;
+ async busca(){if(!this.pode()||!PONTE.url||!PONTE.chave||this.em)return;this.em=1;const tinha=this.erro;this.erro='';const nv=this.forca?'&novo=1':'';this.forca=0;if(tinha){this.quando=null;if(SY.pronto&&!SY.ocupado())render()}   /* some o erro antigo e aparece "Lendo…" enquanto a planilha responde */
   try{const meses=[0,1,2,3].map(i=>{const d=dd(HOJE.slice(0,8)+'01');d.setMonth(d.getMonth()-i);return iso(d).slice(0,7)});
    const ms=await Promise.all(meses.map(m=>this.pede('modo=mes&mes='+m+nv)));
    if(ms.some(d=>!Array.isArray(d.campos)||!Array.isArray(d.linhas)))throw new Error('Este endereço não é o da ponte da Contabilidade');
